@@ -1,0 +1,243 @@
+{
+  "data": {
+    "train_rows_raw": 10003,
+    "test_rows_raw": 3080,
+    "n_intents": 77,
+    "imbalance_ratio": 5.34
+  },
+  "cleaning": {
+    "before": {
+      "rows": 10003,
+      "missing_text": 0,
+      "empty_text": 0,
+      "exact_duplicates (text+label)": 0,
+      "texts_with_conflicting_labels": 0,
+      "messages_with_extra_whitespace": 466,
+      "label_names_needing_fix": 2
+    },
+    "after": {
+      "rows": 9999,
+      "missing_text": 0,
+      "empty_text": 0,
+      "exact_duplicates (text+label)": 0,
+      "texts_with_conflicting_labels": 0,
+      "messages_with_extra_whitespace": 0,
+      "label_names_needing_fix": 0
+    },
+    "train_test_overlap": 7
+  },
+  "eda_findings": [
+    "1. Messages are SHORT: median 10 words, 95% have <= 29 words (skew 2.61). -> A bag-of-words / TF-IDF representation fits; no truncation is needed. Message length itself says little about the intent (eta^2 = 0.131), so length features are unlikely to help.",
+    "2. Classes are MILDLY IMBALANCED: from 35 to 187 training messages per intent (ratio 5.3:1). -> Use macro-F1 (not only accuracy) and test whether class weighting is needed.",
+    "3. Some intents are near-neighbours: the most similar pair is 'verify_my_identity' vs 'why_verify_identity' (cosine similarity 0.887). -> Expect most errors to be between related intents, not random ones; analyse those in the error analysis.",
+    "4. Vocabulary is small and repetitive (2341 distinct words) but 37% of the words appear only once, and 6% of test messages contain a word not in train. -> Add char n-gram features as a candidate (robust to typos) and use an 'unknown words' rule for abstention.",
+    "5. Data quality risks: 10 ALL-CAPS messages, 0 single-word messages, 7 messages shared between train and test, 0 texts with conflicting labels. -> Some label noise / ambiguity is built in, which limits the maximum achievable accuracy."
+  ],
+  "features": {
+    "comparison": [
+      {
+        "features": "word_1gram",
+        "n_features": 2175,
+        "val_accuracy": 0.8835,
+        "val_macro_f1": 0.8776,
+        "fit_seconds": 0.6
+      },
+      {
+        "features": "word_1_2gram",
+        "n_features": 19774,
+        "val_accuracy": 0.8805,
+        "val_macro_f1": 0.8766,
+        "fit_seconds": 0.6
+      },
+      {
+        "features": "word+char",
+        "n_features": 32882,
+        "val_accuracy": 0.894,
+        "val_macro_f1": 0.8928,
+        "fit_seconds": 3.1
+      },
+      {
+        "features": "word+length",
+        "n_features": 19778,
+        "val_accuracy": 0.8815,
+        "val_macro_f1": 0.8779,
+        "fit_seconds": 0.9
+      }
+    ],
+    "selected": "word+char",
+    "class_weight": null
+  },
+  "models": {
+    "table": [
+      {
+        "model": "LinearSVC",
+        "stage": "default",
+        "val_accuracy": 0.894,
+        "val_macro_P": 0.8962,
+        "val_macro_R": 0.8932,
+        "val_macro_F1": 0.8928,
+        "cv3_macro_F1": 0.8868,
+        "fit_s": 3.0,
+        "predict_s(val)": 0.237,
+        "parameters": 2531914,
+        "non_zero_params": 750482
+      },
+      {
+        "model": "LinearSVC",
+        "stage": "tuned",
+        "val_accuracy": 0.894,
+        "val_macro_P": 0.8962,
+        "val_macro_R": 0.8932,
+        "val_macro_F1": 0.8928,
+        "cv3_macro_F1": 0.8868,
+        "fit_s": 3.3,
+        "predict_s(val)": 0.222,
+        "parameters": 2531914,
+        "non_zero_params": 750482
+      },
+      {
+        "model": "LogisticRegression",
+        "stage": "default",
+        "val_accuracy": 0.8765,
+        "val_macro_P": 0.8857,
+        "val_macro_R": 0.8663,
+        "val_macro_F1": 0.8708,
+        "cv3_macro_F1": 0.8715,
+        "fit_s": 13.2,
+        "predict_s(val)": 0.246,
+        "parameters": 2531914,
+        "non_zero_params": 2531914
+      },
+      {
+        "model": "LogisticRegression",
+        "stage": "tuned",
+        "val_accuracy": 0.894,
+        "val_macro_P": 0.8985,
+        "val_macro_R": 0.893,
+        "val_macro_F1": 0.8937,
+        "cv3_macro_F1": 0.8925,
+        "fit_s": 17.6,
+        "predict_s(val)": 0.269,
+        "parameters": 2531914,
+        "non_zero_params": 2531914
+      },
+      {
+        "model": "RandomForestClassifier",
+        "stage": "default",
+        "val_accuracy": 0.8615,
+        "val_macro_P": 0.869,
+        "val_macro_R": 0.8534,
+        "val_macro_F1": 0.8556,
+        "cv3_macro_F1": 0.8364,
+        "fit_s": 3.8,
+        "predict_s(val)": 0.315,
+        "parameters": 32882,
+        "non_zero_params": 15344
+      },
+      {
+        "model": "RandomForestClassifier",
+        "stage": "tuned",
+        "val_accuracy": 0.864,
+        "val_macro_P": 0.8711,
+        "val_macro_R": 0.8552,
+        "val_macro_F1": 0.8573,
+        "cv3_macro_F1": 0.8397,
+        "fit_s": 6.8,
+        "predict_s(val)": 0.403,
+        "parameters": 32882,
+        "non_zero_params": 19329
+      }
+    ],
+    "selected": "LogisticRegression",
+    "params": {
+      "C": 50
+    }
+  },
+  "calibration": {
+    "ece_raw": 0.0283,
+    "ece_calibrated": 0.2051,
+    "use_calibration": false
+  },
+  "abstain": {
+    "threshold": 0.8799999999999999,
+    "held_out_intents": [
+      "activate_my_card",
+      "automatic_top_up",
+      "card_acceptance",
+      "failed_transfer",
+      "pending_card_payment",
+      "pending_top_up",
+      "transfer_not_received_by_recipient"
+    ],
+    "off_topic_rejected": 0.971,
+    "in_domain_answered": 0.705,
+    "accuracy_on_answered": 0.9837
+  },
+  "test": {
+    "accuracy": 0.9172,
+    "macro precision": 0.9202,
+    "macro recall": 0.9172,
+    "macro F1": 0.9174,
+    "weighted F1": 0.9174,
+    "ROC-AUC (OvR macro)": 0.9987,
+    "team-level routing accuracy (5 teams)": 0.9779,
+    "accuracy on test messages NOT in train": 0.917
+  },
+  "errors": {
+    "n_errors": 255,
+    "share_inside_correct_team": 0.733,
+    "top_confusions": [
+      {
+        "true intent": "pending_top_up",
+        "predicted as": "top_up_failed",
+        "count": 4,
+        "same team?": true
+      },
+      {
+        "true intent": "verify_my_identity",
+        "predicted as": "why_verify_identity",
+        "count": 4,
+        "same team?": true
+      },
+      {
+        "true intent": "top_up_failed",
+        "predicted as": "top_up_reverted",
+        "count": 4,
+        "same team?": true
+      },
+      {
+        "true intent": "balance_not_updated_after_bank_transfer",
+        "predicted as": "transfer_not_received_by_recipient",
+        "count": 4,
+        "same team?": true
+      },
+      {
+        "true intent": "top_up_reverted",
+        "predicted as": "top_up_failed",
+        "count": 3,
+        "same team?": true
+      }
+    ]
+  },
+  "test_with_abstain": {
+    "answered": 0.751,
+    "accuracy_on_answered": 0.9857,
+    "ece_test": 0.0295
+  },
+  "xai_check": {
+    "drop_top_lime_word": 0.457,
+    "drop_random_word": 0.077
+  },
+  "environment": {
+    "python_packages": [
+      "streamlit==1.68.0",
+      "scikit-learn==1.9.1",
+      "numpy==2.5.5",
+      "pandas==3.1.2",
+      "joblib==1.6.0",
+      "lime==0.2.0.1",
+      "scipy==1.18.1"
+    ],
+    "seed": 42
+  }
+}
