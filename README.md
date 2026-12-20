@@ -3,6 +3,12 @@
 Maps a customer's banking message to one of 77 intents (BANKING77), routes it to one of 5 support teams, shows a suggested action
 and highlights the words that drove the decision. Unknown or ambiguous messages are sent to "Other / Human agent".
 
+## Live Demo
+
+Try the deployed application here:
+
+[Banking Support Intent Router](https://banking-support-intent-router-68ak5r7ucks5ffku5bagsr.streamlit.app/)
+
 ## Files
 | File | Purpose |
 |---|---|
